@@ -9,9 +9,9 @@ root points the artifact at `web/`.
 | Requirement | Status | Who |
 | --- | --- | --- |
 | 1. Amplify skill installed in AWS Agent Toolkit, used to build the app | **Not done** — needs an AWS Builder Center profile and the Agent Toolkit | Account owner (재현님) |
-| 2. Web app deployed on AWS Amplify (free tier) | **Ready to deploy** — repo + `amplify.yml` prepared | Account owner |
+| 2. Web app deployed on AWS Amplify (free tier) | **Ready to deploy** — repo published (https://github.com/LionWooo/movein-onepage) + `amplify.yml` | Account owner |
 | 3. Live public URL | After deploy | Account owner |
-| 4. GitHub repo + README | Prepared locally — push pending repo creation | Account owner |
+| 4. GitHub repo + README | **Done** — public repo https://github.com/LionWooo/movein-onepage (`main`) | — |
 | 5. Demo video < 3 min | Silent captioned draft recorded (`assets/demo-silent.mp4`); record the builder's own voice | Account owner |
 | 6. Article 500+ words | Draft written: `docs/ARTICLE.md` | Review + paste |
 | 7. Category tag | Suggested: `#daily-life-enhancement` | On submission |
@@ -22,15 +22,8 @@ root points the artifact at `web/`.
 1. **Create a builder.aws.com profile** (18+; Korea is an eligible country).
 2. **Install the Amplify skill in the AWS Agent Toolkit** and keep a
    screenshot or log showing the skill installed and used (requirement 1).
-3. **Create the GitHub repository** `LionWooo/movein-onepage` (public) and
-   push this folder (the agent's GitHub connection could not create repos:
-   `Resource not accessible by integration`).
-   ```bash
-   cd movein-onepage
-   git init -b main && git add -A && git commit -m "Move-In One-Page: Korean move-in checklist (AWS Amplify Your Ideas 2027)"
-   git remote add origin https://github.com/LionWooo/movein-onepage.git
-   git push -u origin main
-   ```
+3. ~~**Create the GitHub repository**~~ **Done** — public repo
+   https://github.com/LionWooo/movein-onepage (`main`, pushed 2026-12-21).
 4. **AWS Console → Amplify → Host an app → GitHub** → pick
    `LionWooo/movein-onepage`, branch `main`. Amplify reads `amplify.yml`,
    serves `web/`, and gives a public `https://main.<id>.amplifyapp.com` URL.

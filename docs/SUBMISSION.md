@@ -69,7 +69,7 @@ browser engine matches the Python engine on all 5 profiles checked by
 | 1 | Amplify skill installed in AWS Agent Toolkit + used | **Owner step** (needs builder.aws.com profile) |
 | 2 | App deployed on AWS Amplify free tier | `amplify.yml` ready; **owner step** |
 | 3 | Live public URL | after deploy |
-| 4 | GitHub repo + README | Local repo committed; **repo creation returned 403** for the agent (`Resource not accessible by integration`) → owner creates `LionWooo/movein-onepage` and pushes |
+| 4 | GitHub repo + README | **Done** — public repo https://github.com/LionWooo/movein-onepage (`main`, pushed 2026-12-21) |
 | 5 | Demo video < 3 min | Silent captioned draft `assets/demo-silent.mp4`; narration script `docs/DEMO-SCRIPT.md` → record voice |
 | 6 | Article 500+ words | Draft `docs/ARTICLE.md` (~560 words) → personalise the "aha" line |
 | 7 | Category tag | `#daily-life-enhancement` |
@@ -81,7 +81,7 @@ browser engine matches the Python engine on all 5 profiles checked by
 | --- | --- |
 | Project title | Move-In One-Page (전입 한 장) |
 | Category tag | `#daily-life-enhancement` |
-| GitHub repository | https://github.com/LionWooo/movein-onepage *(after push)* |
+| GitHub repository | https://github.com/LionWooo/movein-onepage |
 | Live app URL | `https://main.<amplify-app-id>.amplifyapp.com` *(after Amplify deploy)* |
 | Demo video | `____` (YouTube/public link, < 3 min, builder's own voice) |
 | Article | `docs/ARTICLE.md` (paste into the project / Builder Center post) |
