@@ -1,0 +1,16 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - echo "Static app — no build step"
+    build:
+      commands:
+        - echo "Serving ./web as-is (index.html + tasks.json)"
+  artifacts:
+    baseDirectory: web
+    files:
+      - index.html
+      - tasks.json
+  cache:
+    paths: []

@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Move-In One-Page (전입 한 장) — Korean move-in checklist generator: one dated page for everything you must do after moving.">
+<title>Move-In One-Page · 전입 한 장</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --paper:#ffffff; --ink:#1c1a16; --muted:#6b6458; --line:#e4dfd4;
+    --accent:#0f6b5c; --accent-soft:#e3f2ee; --warn:#a8551b; --warn-soft:#fdf0e3;
+    --late:#a12622; --late-soft:#fdeceb; --ok:#2c6b3f; --ok-soft:#e8f3eb;
+    --radius:14px; --shadow:0 1px 2px rgba(28,26,22,.06),0 6px 18px rgba(28,26,22,.05);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif;
+    font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;color:inherit}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:22px 18px 80px}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .brand h1{margin:0;font-size:26px;letter-spacing:-.02em}
+  .brand .ko{font-size:14px;color:var(--muted);margin-top:2px}
+  .brand .tag{display:inline-block;margin-top:8px;font-size:13px;color:var(--accent);background:var(--accent-soft);
+    padding:4px 10px;border-radius:999px}
+  .langbtn{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px;min-height:40px;white-space:nowrap;flex:none}
+  .langbtn:hover{border-color:var(--accent)}
+  .layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+  .layout>*{min-width:0}
+  @media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel .pad{padding:16px 16px 14px}
+  .panel h2{font-size:13px;letter-spacing:.02em;color:var(--muted);margin:0 0 10px;font-weight:600;text-transform:none}
+  .field{margin-bottom:14px}
+  .field>label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input[type=date]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:46px}
+  input[type=date]:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+  select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:46px}
+  .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .seg button{padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;min-height:46px;font-size:13.5px;line-height:1.25;min-width:0}
+  .seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tog{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;min-height:46px;background:#fff;user-select:none}
+  .tog input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+  .tog.on{border-color:var(--accent);background:var(--accent-soft)}
+  .hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.45}
+  .samplelinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chipbtn{border:1px dashed var(--line);background:transparent;border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer;color:var(--muted)}
+  .chipbtn:hover{border-color:var(--accent);color:var(--accent)}
+
+  .summary{padding:18px 18px 14px}
+  .dday{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .dday .num{font-size:34px;font-weight:800;letter-spacing:-.02em;color:var(--accent)}
+  .dday .num.late{color:var(--late)}
+  .dday .txt{font-size:15px;color:var(--muted)}
+  .statrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+  @media (max-width:640px){.statrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .stat{background:#fbfaf7;border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center}
+  .stat b{display:block;font-size:20px;letter-spacing:-.02em}
+  .stat span{font-size:11.5px;color:var(--muted)}
+  .stat.late b{color:var(--late)} .stat.today b{color:var(--warn)}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;cursor:pointer;min-height:44px;font-size:14px}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}
+  .fchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;min-height:38px}
+  .fchip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .group{margin:14px 0 0}
+  .group h3{font-size:13px;color:var(--muted);margin:0 0 8px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .group h3 .n{background:#ece8df;border-radius:999px;padding:1px 8px;font-size:12px;color:var(--ink)}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:14px 14px 12px;margin-bottom:10px;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px}
+  .card.done{opacity:.62}
+  .card.done .ttl{text-decoration:line-through}
+  .check{width:24px;height:24px;margin-top:2px;accent-color:var(--accent);cursor:pointer}
+  .card .top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px}
+  .pill{font-size:12px;border-radius:999px;padding:2px 9px;font-weight:600;white-space:nowrap}
+  .pill.late{background:var(--late-soft);color:var(--late)}
+  .pill.today{background:var(--warn-soft);color:var(--warn)}
+  .pill.week{background:var(--accent-soft);color:var(--accent)}
+  .pill.month{background:#eef0f6;color:#3b4a70}
+  .pill.later{background:#f1f0ec;color:var(--muted)}
+  .pill.anytime{background:#f1f0ec;color:var(--muted)}
+  .pill.legal{background:#fff4d6;color:#7a5a00;border:1px solid #f0e0ae}
+  .pill.info{background:#f3f1ec;color:var(--muted);font-weight:500;white-space:normal}
+  .ttl{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0}
+  .why{margin:6px 0 0;color:#3d3a33;font-size:14.5px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--muted)}
+  .details{margin-top:8px;font-size:13.5px;color:#3d3a33;display:none;border-top:1px dashed var(--line);padding-top:8px}
+  .details.open{display:block}
+  .details dl{margin:0;display:grid;grid-template-columns:76px 1fr;gap:4px 8px}
+  .details dt{color:var(--muted)}
+  .details dd{margin:0}
+  .cardbtns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .sbtn{border:1px solid var(--line);background:#fbfaf7;border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer;min-height:38px}
+  .sbtn:hover{border-color:var(--accent)}
+  .explain{margin-top:8px;background:#f4f8f7;border-left:3px solid var(--accent);padding:9px 11px;border-radius:0 8px 8px 0;font-size:13.5px;display:none}
+  .explain.show{display:block}
+  .explain .src{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+  footer{margin-top:26px;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .empty{padding:26px;text-align:center;color:var(--muted)}
+
+  /* One-page print view */
+  #onepage{display:none}
+  @media print{
+    body{background:#fff}
+    .wrap, header.top, .layout>.sidebar, .filters{display:none !important}
+    #onepage{display:block;padding:0}
+    #onepage h1{font-size:20px;margin:0 0 4px}
+    #onepage .sub{font-size:12px;color:#555;margin-bottom:12px}
+    #onepage ol{margin:0;padding-left:20px}
+    #onepage li{margin-bottom:7px;font-size:12.5px}
+    #onepage li .d{font-weight:700}
+    #onepage .foot{margin-top:14px;font-size:10.5px;color:#666}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1 id="t-title">Move-In One-Page</h1>
+      <div class="ko" id="t-ko">전입 한 장 — 이사 후 해야 할 일을 날짜 순 한 장으로</div>
+      <span class="tag" id="t-tag">14일 전입신고 · 30일 반려동물 · 전입신고로 끝나는 차 vs 따로 해야 하는 것</span>
+    </div>
+    <button class="langbtn" id="langBtn" type="button">한국어</button>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="panel">
+        <div class="pad">
+          <h2 id="t-profile">내 이사 조건</h2>
+          <div class="field">
+            <label for="moveDate" id="t-movedate">이사(입주) 날짜</label>
+            <input type="date" id="moveDate">
+          </div>
+          <div class="field">
+            <label id="t-tenure">거주 형태</label>
+            <div class="seg" role="group" aria-labelledby="t-tenure">
+              <button type="button" data-tenure="rent" aria-pressed="true" id="tenure-rent">월세</button>
+              <button type="button" data-tenure="jeonse" aria-pressed="false" id="tenure-jeonse">전세</button>
+              <button type="button" data-tenure="own" aria-pressed="false" id="tenure-own">자가</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="children" id="t-children">자녀</label>
+            <select id="children">
+              <option value="none">없음</option>
+              <option value="elementary">초등학생</option>
+              <option value="middle">중학생</option>
+              <option value="high">고등학생</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="t-more">해당하는 것</label>
+            <div class="toggles">
+              <label class="tog"><input type="checkbox" id="cb-vehicle"><span id="t-vehicle">자동차</span></label>
+              <label class="tog"><input type="checkbox" id="cb-license"><span id="t-license">운전면허</span></label>
+              <label class="tog"><input type="checkbox" id="cb-pet"><span id="t-pet">반려동물</span></label>
+              <label class="tog"><input type="checkbox" id="cb-business"><span id="t-business">사업자</span></label>
+            </div>
+          </div>
+          <div class="samplelinks">
+            <button type="button" class="chipbtn" data-sample="rent-family">월세+자녀+차</button>
+            <button type="button" class="chipbtn" data-sample="jeonse-solo">전세 1인</button>
+            <button type="button" class="chipbtn" data-sample="own-pet">자가+반려동물</button>
+          </div>
+          <p class="hint" id="t-hint">모든 계산은 이 브라우저 안에서 끝납니다. 개인정보를 서버에 보내지 않습니다.</p>
+        </div>
+      </section>
+    </aside>
+
+    <main>
+      <section class="panel summary">
+        <div class="dday">
+          <span class="num" id="ddayNum">D-0</span>
+          <span class="txt" id="ddayTxt">—</span>
+        </div>
+        <div class="statrow">
+          <div class="stat late"><b id="c-overdue">0</b><span id="t-c-overdue">기한 지남</span></div>
+          <div class="stat today"><b id="c-today">0</b><span id="t-c-today">오늘</span></div>
+          <div class="stat"><b id="c-week">0</b><span id="t-c-week">7일 내</span></div>
+          <div class="stat"><b id="c-month">0</b><span id="t-c-month">30일 내</span></div>
+          <div class="stat"><b id="c-later">0</b><span id="t-c-later">이후</span></div>
+          <div class="stat"><b id="c-anytime">0</b><span id="t-c-anytime">기한 없음</span></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="button" id="printBtn">한 장 요약 인쇄</button>
+          <button class="btn" type="button" id="icsBtn">캘린더(.ics)</button>
+          <button class="btn" type="button" id="shareBtn">링크 복사</button>
+        </div>
+      </section>
+
+      <div class="filters" id="filters" role="group"></div>
+      <div id="list"></div>
+    </main>
+  </div>
+
+  <footer id="t-footer"></footer>
+</div>
+
+<div id="onepage"></div>
+
+<script>
+const I18N = {
+  ko: {
+    title:"Move-In One-Page", ko:"전입 한 장 — 이사 후 해야 할 일을 날짜 순 한 장으로",
+    tag:"14일 전입신고 · 30일 반려동물 · 전입신고로 끝나는 차 vs 따로 해야 하는 것",
+    langBtn:"English", profile:"내 이사 조건", movedate:"이사(입주) 날짜", tenure:"거주 형태",
+    tenure_rent:"월세", tenure_jeonse:"전세", tenure_own:"자가", children:"자녀", child_none:"없음",
+    child_elementary:"초등학생", child_middle:"중학생", child_high:"고등학생", more:"해당하는 것",
+    vehicle:"자동차", license:"운전면허", pet:"반려동물", business:"사업자",
+    hint:"모든 계산은 이 브라우저 안에서 끝납니다. 개인정보를 서버에 보내지 않습니다.",
+    overdue:"기한 지남", today:"오늘", week:"7일 내", month:"30일 내", later:"이후", anytime:"기한 없음",
+    printBtn:"한 장 요약 인쇄", icsBtn:"캘린더(.ics)", shareBtn:"링크 복사",
+    copied:"복사됨 ✓", explainBtn:"왜 필요한가요?", hideBtn:"접기", detailsBtn:"서류·방문처",
+    done:"완료", legal:"법정 기한", practical:"권장", nodate:"기한 없음",
+    due:"기한", basis:"근거", docs:"서류", where:"방문처", openLink:"공식 안내 열기",
+    filters:{"all":"전체","overdue":"기한 지남","today":"오늘","week":"7일 내","month":"30일 내","later":"이후","anytime":"기한 없음"},
+    groups:{overdue:"기한이 지났어요", today:"오늘", week:"이번 주", month:"이번 달", later:"나중에", anytime:"날짜가 정해지지 않은 일"},
+    ddayFuture:(n)=>`이사까지 D-${n}`, ddayToday:"오늘이 이사 날입니다", ddayPast:(n)=>`이사한 지 ${n}일째`,
+    footer:"일반 안내용 체크리스트입니다(근거 조문 확인일 2026-12-21). 최종 기한·서류는 주민센터·정부24·해당 기관에서 확인하세요. 이 페이지는 외부 라이브러리 없이 규칙 엔진만으로 동작하며, 선택한 조건은 이 기기의 브라우저에만 저장됩니다.",
+    sourceRules:"규칙 엔진이 작성", sourceBedrock:"Amazon Bedrock이 작성 (사실 근거만 재서술)",
+    samples:{rent_family:"월세+자녀+차", jeonse_solo:"전세 1인", own_pet:"자가+반려동물"},
+    printHead:"이사 후 할 일 한 장 요약", printFoot:"출처: Move-In One-Page (전입 한 장) · 근거 조문 확인 2026-12-21 · 최종 확인은 주민센터·정부24"
+  },
+  en: {
+    title:"Move-In One-Page", ko:"전입 한 장 — everything to do after moving, on one dated page",
+    tag:"File within 14 days · pet address in 30 · car updates automatically, plate region doesn't",
+    langBtn:"한국어", profile:"Your move", movedate:"Move-in date", tenure:"Housing",
+    tenure_rent:"Monthly rent", tenure_jeonse:"Jeonse (deposit)", tenure_own:"Owned",
+    children:"Children", child_none:"None", child_elementary:"Elementary", child_middle:"Middle school", child_high:"High school",
+    more:"Applies to you", vehicle:"Car", license:"Driving licence", pet:"Pet", business:"Business",
+    hint:"Every calculation runs in this browser. No personal data is sent to a server.",
+    overdue:"Overdue", today:"Today", week:"Within 7 days", month:"Within 30 days", later:"Later", anytime:"No date",
+    printBtn:"Print one-page", icsBtn:"Calendar (.ics)", shareBtn:"Copy link",
+    copied:"Copied ✓", explainBtn:"Why does this matter?", hideBtn:"Hide", detailsBtn:"Documents & where",
+    done:"Done", legal:"Statutory", practical:"Recommended", nodate:"No deadline",
+    due:"Due", basis:"Basis", docs:"Documents", where:"Where", openLink:"Open official page",
+    filters:{"all":"All","overdue":"Overdue","today":"Today","week":"Within 7 days","month":"Within 30 days","later":"Later","anytime":"No date"},
+    groups:{overdue:"Past due", today:"Today", week:"This week", month:"This month", later:"Later", anytime:"No fixed date"},
+    ddayFuture:(n)=>`D-${n} until move-in`, ddayToday:"Today is move-in day", ddayPast:(n)=>`Moved in ${n} day(s) ago`,
+    footer:"A general checklist for information (statutes checked 2026-12-21). Confirm final deadlines and documents at your 주민센터, Gov24 or the relevant office. This page runs on a plain rules engine with no external libraries; your choices stay in this browser only.",
+    sourceRules:"Written by the rules engine", sourceBedrock:"Written by Amazon Bedrock (rephrases the facts only)",
+    samples:{rent_family:"Rent + child + car", jeonse_solo:"Jeonse solo", own_pet:"Owned + pet"},
+    printHead:"Move-in checklist — one page", printFoot:"Source: Move-In One-Page · statutes checked 2026-12-21 · confirm with 주민센터 / Gov24"
+  }
+};
+const SAMPLE_PROFILES = {
+  "rent-family": {tenure:"rent", children:"elementary", vehicle:true, license:true, pet:false, business:false},
+  "jeonse-solo": {tenure:"jeonse", children:"none", vehicle:false, license:true, pet:false, business:false},
+  "own-pet": {tenure:"own", children:"none", vehicle:false, license:false, pet:true, business:false}
+};
+let TASKS = [];
+let state = {lang: (navigator.language||"ko").startsWith("ko") ? "ko" : "en",
+  move_date: null, profile:{tenure:"rent",children:"none",vehicle:false,license:false,pet:false,business:false},
+  plan:null, filter:"all", explain:{}};
+const $ = (id)=>document.getElementById(id);
+const esc = (s)=>String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function todayKst(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
+function parseD(s){ const [y,m,d]=String(s).slice(0,10).split("-").map(Number); return new Date(Date.UTC(y,m-1,d)); }
+function iso(d){ return d.toISOString().slice(0,10); }
+function addDays(d,n){ const x=new Date(d.getTime()); x.setUTCDate(x.getUTCDate()+n); return x; }
+function diffDays(a,b){ return Math.round((a.getTime()-b.getTime())/86400000); }
+function normalizeProfile(raw){
+  const out={tenure:"rent",children:"none",vehicle:false,license:false,pet:false,business:false};
+  raw=raw||{};
+  if(["rent","jeonse","own"].includes(raw.tenure)) out.tenure=raw.tenure;
+  if(["none","elementary","middle","high"].includes(raw.children)) out.children=raw.children;
+  for(const k of ["vehicle","license","pet","business"]) out[k]=!!raw[k];
+  return out;
+}
+function applies(task,p){
+  for(const [k,v] of Object.entries(task.requires||{})){
+    if(v===true && !p[k]) return false;
+    if(Array.isArray(v) && !v.includes(p[k])) return false;
+  }
+  return true;
+}
+function dueDate(mv,t){
+  const d=t.days||0;
+  if(t.kind==="before_days") return addDays(mv,-d);
+  if(t.kind==="on_day") return mv;
+  if(t.kind==="within_days") return addDays(mv,d);
+  return null;
+}
+function bucketOf(due,today){
+  if(!due) return "anytime";
+  const dl=diffDays(due,today);
+  if(dl<0) return "overdue"; if(dl===0) return "today"; if(dl<=7) return "week"; if(dl<=30) return "month"; return "later";
+}
+function buildPlan(profile, moveDate, today){
+  const p=normalizeProfile(profile), mv=parseD(moveDate), td=parseD(today||todayKst());
+  const items=[]; let order=0;
+  for(const task of TASKS){
+    if(!applies(task,p)) continue;
+    const due=dueDate(mv,task.timing);
+    items.push({id:task.id, phase:task.phase, order:order++, legal:!!task.legal, title:task.title, why:task.why,
+      basis:task.basis, docs:task.docs, where:task.where, link:task.link||null, timing:task.timing,
+      due_date: due?iso(due):null, days_left: due?diffDays(due,td):null, bucket:bucketOf(due,td)});
+  }
+  items.sort((a,b)=>{
+    if(a.due_date===null && b.due_date!==null) return 1;
+    if(a.due_date!==null && b.due_date===null) return -1;
+    if(a.due_date!==b.due_date) return a.due_date<b.due_date?-1:1;
+    return a.order-b.order;
+  });
+  const counts={overdue:0,today:0,week:0,month:0,later:0,anytime:0};
+  items.forEach(i=>counts[i.bucket]++);
+  return {move_date:iso(mv), today:iso(td), d_day:diffDays(mv,td), profile:p, counts, items};
+}
+function encodeState(profile, moveDate){
+  const p=normalizeProfile(profile); const obj={v:1, move:String(moveDate).slice(0,10)};
+  Object.keys(p).sort().forEach(k=>obj[k]=p[k]);
+  const json=JSON.stringify(obj);
+  const b64=btoa(unescape(encodeURIComponent(json))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return b64;
+}
+function decodeState(token){
+  try{
+    let t=token.replace(/-/g,"+").replace(/_/g,"/"); while(t.length%4) t+="=";
+    const data=JSON.parse(decodeURIComponent(escape(atob(t))));
+    if(!data || data.v!==1 || !data.move) return null;
+    return {profile: normalizeProfile(data), move_date: String(data.move).slice(0,10)};
+  }catch(e){ return null; }
+}
+function icsEscape(s){ return String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n"); }
+function foldLine(line){ const enc=new TextEncoder(); if(enc.encode(line).length<=75) return line;
+  let out=[], cur="", len=0;
+  for(const ch of line){ const b=enc.encode(ch).length; if(len+b>75){ out.push(cur); cur=" "; len=1; } cur+=ch; len+=b; }
+  if(cur) out.push(cur); return out.join("\r\n"); }
+function buildIcs(plan){
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Move-In One-Page//movein-onepage//KO","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+  for(const it of plan.items){
+    if(!it.due_date) continue;
+    const d=parseD(it.due_date), n=addDays(d,1);
+    const ymd=(x)=>x.toISOString().slice(0,10).replace(/-/g,"");
+    const desc=[it.why.ko, "근거: "+(it.basis.ko||""), "출처: Move-In One-Page (전입 한 장)"].filter(Boolean).join("\n");
+    L.push("BEGIN:VEVENT",`UID:${it.id}-${plan.move_date}@movein-onepage`,`DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${ymd(d)}`,`DTEND;VALUE=DATE:${ymd(n)}`,
+      `SUMMARY:${icsEscape(it.title.ko)}`,`DESCRIPTION:${icsEscape(desc)}`,"END:VEVENT");
+  }
+  L.push("END:VCALENDAR");
+  return L.map(foldLine).join("\r\n")+"\r\n";
+}
+function localExplain(it){
+  const t=I18N[state.lang], p=state.plan.profile, lang=state.lang;
+  let extra="";
+  if(it.id==="confirm-date") extra = p.tenure==="jeonse" ? (lang==="ko"?"전세 보증금을 지키려면 전입신고와 같은 날 받는 것이 가장 좋습니다.":"For a jeonse deposit, stamp the lease the same day as the move-in report.")
+    : (lang==="ko"?"월세 보증금도 확정일자를 받아야 우선변제권이 생깁니다.":"Even a monthly-rent deposit needs the stamped lease for priority repayment.");
+  if(it.id==="child-school") extra = lang==="ko"?"자녀가 있어 해당됩니다. 전입신고 후 배정통지서를 받아 새 학교에 전학 신청을 하세요.":"Applies to your school-age child: pick up the assignment notice after the move-in report, then apply to the new school.";
+  if(it.id==="car-address") extra = lang==="ko"?"차량이 있으면 전입신고로 자동 변경됩니다. 지역 번호판을 쓰고 다른 특별시·광역시로 가면 번호판 변경을 확인하세요.":"With a car the move-in report normally covers it; check the plate region when moving across metro cities.";
+  const parts=[it.why[lang], extra, lang==="ko"?`방문처: ${it.where.ko}. 근거: ${it.basis.ko}.`:`Where: ${it.where.en}. Basis: ${it.basis.en}.`];
+  if(it.due_date) parts.push(lang==="ko"?`기한: ${it.due_date}.`:`Due: ${it.due_date}.`);
+  return parts.filter(Boolean).join(" ");
+}
+
+function labelFor(it){
+  const t=I18N[state.lang];
+  if(it.bucket==="anytime") return t.anytime;
+  if(it.bucket==="overdue") return state.lang==="ko" ? `기한 지남 (${-it.days_left}일)` : `Overdue by ${-it.days_left}d`;
+  if(it.days_left===0) return state.lang==="ko" ? "오늘" : "Today";
+  return state.lang==="ko" ? `D-${it.days_left}` : `in ${it.days_left}d`;
+}
+function renderFilters(){
+  const t=I18N[state.lang];
+  const keys=["all","overdue","today","week","month","later","anytime"];
+  $("filters").innerHTML = keys.map(k=>{
+    const n = k==="all" ? state.plan.items.length : state.plan.counts[k];
+    return `<button type="button" class="fchip" data-filter="${k}" aria-pressed="${state.filter===k}">${esc(t.filters[k])} ${n}</button>`;
+  }).join("");
+}
+function renderSummary(){
+  const t=I18N[state.lang], p=state.plan;
+  const el=$("ddayNum"); el.classList.toggle("late", p.d_day<0);
+  el.textContent = p.d_day>0 ? `D-${p.d_day}` : p.d_day===0 ? "D-DAY" : `D+${-p.d_day}`;
+  $("ddayTxt").textContent = p.d_day>0 ? t.ddayFuture(p.d_day) : p.d_day===0 ? t.ddayToday : t.ddayPast(-p.d_day);
+  for(const k of ["overdue","today","week","month","later","anytime"]) $("c-"+k).textContent = p.counts[k];
+}
+function renderList(){
+  const t=I18N[state.lang];
+  const groups=["overdue","today","week","month","later","anytime"];
+  let html="";
+  if(!state.plan.items.length){ html='<div class="panel empty">—</div>'; }
+  for(const g of groups){
+    if(state.filter!=="all" && state.filter!==g) continue;
+    const list=state.plan.items.filter(it=>it.bucket===g);
+    if(!list.length) continue;
+    html += `<div class="group"><h3>${esc(t.groups[g])} <span class="n">${list.length}</span></h3>`;
+    for(const it of list) html += renderCard(it);
+    html += `</div>`;
+  }
+  $("list").innerHTML = html;
+  $("list").querySelectorAll(".check").forEach(cb=>cb.addEventListener("change", e=>{
+    const id=e.target.dataset.id; localStorage.setItem("movein:done:"+id, e.target.checked ? "1":"0");
+    e.target.closest(".card").classList.toggle("done", e.target.checked); refreshPrint();
+  }));
+  $("list").querySelectorAll("[data-details]").forEach(b=>b.addEventListener("click", e=>{
+    const d=$("details-"+e.target.dataset.details); d.classList.toggle("open");
+  }));
+  $("list").querySelectorAll("[data-explain]").forEach(b=>b.addEventListener("click", ()=>onExplain(b.dataset.explain)));
+}
+function renderCard(it){
+  const t=I18N[state.lang], lang=state.lang;
+  const done = localStorage.getItem("movein:done:"+it.id)==="1";
+  const kindPill = it.bucket==="overdue" ? "late" : it.bucket==="today" ? "today" : it.bucket;
+  const dueTxt = it.due_date ? (lang==="ko"?`${it.due_date} 까지`:`by ${it.due_date}`) : (lang==="ko"?"날짜 없음":"no date");
+  const legal = it.legal ? `<span class="pill legal">${esc(t.legal)}</span>` : `<span class="pill info">${esc(t.practical)}</span>`;
+  const docs = (it.docs[lang]||[]).map(x=>esc(x)).join(", ");
+  const exp = state.explain[it.id];
+  const expHtml = exp ? `<div class="explain show">${esc(exp.text)}<span class="src">${esc(exp.source==="bedrock"?t.sourceBedrock:t.sourceRules)}</span></div>` : `<div class="explain" id="explain-${it.id}"></div>`;
+  return `<article class="card ${done?"done":""}" data-id="${it.id}">
+    <input class="check" type="checkbox" data-id="${it.id}" aria-label="${esc(t.done)}" ${done?"checked":""}>
+    <div class="body">
+      <div class="top">
+        <span class="pill ${kindPill}">${esc(labelFor(it))}</span>
+        ${legal}
+        ${it.link?`<span class="pill info">${esc((it.where&&it.where[lang])||"")}</span>`:""}
+      </div>
+      <h4 class="ttl">${esc(it.title[lang])}</h4>
+      <p class="why">${esc(it.why[lang])}</p>
+      <div class="meta"><span>${esc(t.due)}: <b>${esc(dueTxt)}</b></span><span>${esc(t.where)}: ${esc(it.where[lang])}</span></div>
+      <div class="details" id="details-${it.id}">
+        <dl>
+          <dt>${esc(t.basis)}</dt><dd>${esc(it.basis[lang])}</dd>
+          <dt>${esc(t.docs)}</dt><dd>${docs||"—"}</dd>
+          <dt>${esc(t.where)}</dt><dd>${esc(it.where[lang])}${it.link?` · <a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(t.openLink)}</a>`:""}</dd>
+        </dl>
+      </div>
+      <div class="cardbtns">
+        <button type="button" class="sbtn" data-explain="${it.id}">${esc(exp?t.hideBtn:t.explainBtn)}</button>
+        <button type="button" class="sbtn" data-details="${it.id}">${esc(t.detailsBtn)}</button>
+      </div>
+      ${expHtml}
+    </div>
+  </article>`;
+}
+async function onExplain(id){
+  if(state.explain[id]){ delete state.explain[id]; renderList(); return; }
+  const it=state.plan.items.find(x=>x.id===id);
+  let res=null;
+  try{
+    const r=await fetch("api/explain",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({profile:state.plan.profile, move_date:state.plan.move_date, today:state.plan.today, task_id:id, lang:state.lang})});
+    if(r.ok){ const j=await r.json(); if(j.ok) res={text:j.text, source:j.source}; }
+  }catch(e){}
+  if(!res) res={text:localExplain(it), source:"rules"};
+  state.explain[id]=res; renderList();
+}
+function refreshPrint(){
+  const t=I18N[state.lang], p=state.plan, lang=state.lang;
+  const items=p.items.filter(it=>it.due_date).concat(p.items.filter(it=>!it.due_date));
+  const rows=items.map(it=>{
+    const d=it.due_date || "—";
+    const ttl=it.title[lang], wh=it.where[lang];
+    return `<li><span class="d">${esc(d)}</span> · <b>${esc(ttl)}</b> — ${esc(wh)}${it.legal?" · "+(lang==="ko"?"법정 기한":"statutory"):""}</li>`;
+  }).join("");
+  $("onepage").innerHTML=`<h1>${esc(t.title)} · ${esc(t.printHead)}</h1>
+    <div class="sub">${esc(p.move_date)} → ${esc(p.items.length)} items · ${esc(p.profile.tenure)} · ${esc(p.profile.children)} · ${esc(p.today)}</div>
+    <ol>${rows}</ol><div class="foot">${esc(t.printFoot)}</div>`;
+}
+function applyProfileToInputs(){
+  $("moveDate").value=state.move_date;
+  $("children").value=state.profile.children;
+  for(const k of ["vehicle","license","pet","business"]) $("cb-"+k).checked=!!state.profile[k];
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.tenure===state.profile.tenure)));
+  document.querySelectorAll(".tog").forEach(l=>{ const c=l.querySelector("input"); l.classList.toggle("on", c.checked); });
+}
+function updateURL(){
+  const token=encodeState(state.profile, state.move_date);
+  const url=new URL(location.href); url.search=""; url.searchParams.set("p", token);
+  if(state.todayOverride) url.searchParams.set("today", state.todayOverride);
+  try{ history.replaceState(null,"",url.toString()); }catch(e){}
+}
+function currentToday(){ return state.todayOverride || todayKst(); }
+function recompute(save=true){
+  state.profile=normalizeProfile(state.profile);
+  state.plan=buildPlan(state.profile, state.move_date, currentToday());
+  if(save){ localStorage.setItem("movein:profile", JSON.stringify({move:state.move_date, ...state.profile})); updateURL(); }
+  renderFilters(); renderSummary(); renderList(); refreshPrint();
+}
+function applyI18n(){
+  const t=I18N[state.lang];
+  document.documentElement.lang=state.lang;
+  document.title=t.title+" · "+t.ko;
+  $("t-title").textContent=t.title; $("t-ko").textContent=t.ko; $("t-tag").textContent=t.tag;
+  $("langBtn").textContent=t.langBtn; $("t-profile").textContent=t.profile; $("t-movedate").textContent=t.movedate;
+  $("t-tenure").textContent=t.tenure; $("tenure-rent").textContent=t.tenure_rent; $("tenure-jeonse").textContent=t.tenure_jeonse; $("tenure-own").textContent=t.tenure_own;
+  $("t-children").textContent=t.children; $("children").options[0].textContent=t.child_none; $("children").options[1].textContent=t.child_elementary;
+  $("children").options[2].textContent=t.child_middle; $("children").options[3].textContent=t.child_high;
+  $("t-more").textContent=t.more; $("t-vehicle").textContent=t.vehicle; $("t-license").textContent=t.license; $("t-pet").textContent=t.pet; $("t-business").textContent=t.business;
+  $("t-hint").textContent=t.hint; $("t-footer").textContent=t.footer;
+  $("printBtn").textContent=t.printBtn; $("icsBtn").textContent=t.icsBtn; $("shareBtn").textContent=t.shareBtn;
+  $("t-c-overdue").textContent=t.overdue; $("t-c-today").textContent=t.today; $("t-c-week").textContent=t.week; $("t-c-month").textContent=t.month; $("t-c-later").textContent=t.later; $("t-c-anytime").textContent=t.anytime;
+  document.querySelectorAll("[data-sample]").forEach(b=>b.textContent=t.samples[b.dataset.sample.replace("-","_")]);
+}
+function bind(){
+  $("langBtn").addEventListener("click", ()=>{ state.lang = state.lang==="ko" ? "en":"ko"; localStorage.setItem("movein:lang", state.lang); applyI18n(); state.explain={}; recompute(false); });
+  $("moveDate").addEventListener("change", e=>{ if(e.target.value){ state.move_date=e.target.value; recompute(); } });
+  document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click", ()=>{ state.profile.tenure=b.dataset.tenure; applyProfileToInputs(); recompute(); }));
+  $("children").addEventListener("change", e=>{ state.profile.children=e.target.value; recompute(); });
+  for(const k of ["vehicle","license","pet","business"]) $("cb-"+k).addEventListener("change", e=>{ state.profile[k]=e.target.checked; applyProfileToInputs(); recompute(); });
+  document.querySelectorAll("[data-sample]").forEach(b=>b.addEventListener("click", ()=>{
+    state.profile=normalizeProfile(SAMPLE_PROFILES[b.dataset.sample]); applyProfileToInputs(); recompute();
+  }));
+  $("filters").addEventListener("click", e=>{ const b=e.target.closest("[data-filter]"); if(!b) return; state.filter=b.dataset.filter; renderFilters(); renderList(); });
+  $("printBtn").addEventListener("click", ()=>window.print());
+  $("shareBtn").addEventListener("click", async ()=>{
+    try{ await navigator.clipboard.writeText(location.href); $("shareBtn").textContent=I18N[state.lang].copied; setTimeout(()=>$("shareBtn").textContent=I18N[state.lang].shareBtn,1600);}catch(e){}
+  });
+  $("icsBtn").addEventListener("click", ()=>{
+    const blob=new Blob([buildIcs(state.plan)],{type:"text/calendar;charset=utf-8"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="movein-onepage.ics"; document.body.appendChild(a); a.click(); a.remove();
+  });
+}
+async function init(){
+  const r=await fetch("tasks.json"); TASKS=(await r.json()).tasks;
+  const saved=localStorage.getItem("movein:profile"); const sp=safeParse(saved);
+  const urlp=new URLSearchParams(location.search).get("p"); const us=urlp?decodeState(urlp):null;
+  const tp=new URLSearchParams(location.search).get("today");
+  if(tp && /^\d{4}-\d{2}-\d{2}$/.test(tp)) state.todayOverride=tp;
+  const langSaved=localStorage.getItem("movein:lang"); if(langSaved) state.lang=langSaved;
+  if(us){ state.profile=us.profile; state.move_date=us.move_date; }
+  else if(sp && sp.move){ state.profile=normalizeProfile(sp); state.move_date=sp.move; }
+  else { state.move_date=addDays(parseD(todayKst()),7).toISOString().slice(0,10); state.profile=normalizeProfile({tenure:"rent",children:"none"}); }
+  applyI18n(); bind(); applyProfileToInputs(); recompute(false);
+}
+function safeParse(s){ try{ return JSON.parse(s); }catch(e){ return null; } }
+init();
+</script>
+</body>
+</html>

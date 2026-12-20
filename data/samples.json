@@ -1,0 +1,10 @@
+{
+  "note": "Sample household profiles used in the UI and in scripts/shots.py parity checks.",
+  "today_for_demo": "2026-12-21",
+  "move_date_for_demo": "2027-01-10",
+  "profiles": {
+    "rent_family": {"tenure": "rent", "children": "elementary", "vehicle": true, "license": true, "pet": false, "business": false},
+    "jeonse_solo": {"tenure": "jeonse", "children": "none", "vehicle": false, "license": true, "pet": false, "business": false},
+    "own_pet": {"tenure": "own", "children": "none", "vehicle": false, "license": false, "pet": true, "business": false}
+  }
+}

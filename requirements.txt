@@ -1,0 +1,3 @@
+Flask>=3.0
+# optional, only for the Amazon Bedrock explainer on Lambda/local with AWS credentials:
+# boto3>=1.34
